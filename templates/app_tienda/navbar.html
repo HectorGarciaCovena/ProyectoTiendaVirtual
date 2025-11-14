@@ -1,0 +1,104 @@
+{# NAVBAR Bootstrap 5 con avatar + hover underline + dropdown #}
+{% load static %}
+{% load nav_active %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
+  <div class="container">
+
+    <a class="navbar-brand fw-bold lh-sm" href="{% url 'home' %}">
+      <span class="d-block">Asadero y Dulcería</span>
+      <span class="d-block">Garcia's</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+
+        <li class="nav-item">
+          <a class="nav-link nav-animated {% nav_active 'home' 'tienda:home' 'exact:/' %}"
+          href="{% url 'home' %}">Inicio</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link nav-animated {% nav_active 'productos' 'tienda:productos' '/productos/' %}"
+             href="{% url 'productos' %}">Productos</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link nav-animated {% nav_active 'quienes_somos' 'tienda:quienes_somos' '/quienes-somos/' %}"
+             href="{% url 'quienes_somos' %}">Quiénes somos</a>
+        </li>
+
+        {% if user.is_authenticated %}
+          <!-- Mis Reservas con badge -->
+          <li class="nav-item position-relative">
+            <a class="nav-link nav-animated {% nav_active 'mis_reservas' 'tienda:mis_reservas' '/mis-reservas/' %}"
+               href="{% url 'mis_reservas' %}">
+              Mis Reservas
+              <span id="reservasCountBadge"
+                    class="badge rounded-pill text-bg-warning position-absolute top-0 start-100 translate-middle {% if reservas_count|default:0 <= 0 %}d-none{% endif %}">
+                {{ reservas_count|default:0 }}
+              </span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link nav-animated {% nav_active 'mis_pedidos' 'tienda:mis_pedidos' '/mis-pedidos/' %}"
+               href="{% url 'mis_pedidos' %}">Mis Pedidos</a>
+          </li>
+
+          <!-- Carrito -->
+          <li class="nav-item my-2 my-lg-0">
+            <a href="{% url 'ver_carrito' %}"
+               class="btn btn-outline-primary position-relative ms-lg-2 btn-cart {% nav_active 'ver_carrito' 'tienda:ver_carrito' '/carrito/' %}"
+               id="btnCarrito">
+              🛒 Carrito
+              <span id="cartCountBadge"
+                    class="badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle {% if cart_count|default:0 <= 0 %}d-none{% endif %}">
+                {{ cart_count|default:0 }}
+              </span>
+            </a>
+          </li>
+
+          <!-- Perfil -->
+          <li class="nav-item dropdown ms-lg-3 dropdown-hover">
+            <a class="nav-link d-flex align-items-center" href="#" id="perfilDropdown"
+               role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              {% if user.get_foto %}
+                <img src="{{ user.get_foto }}" alt="Perfil"
+                     class="rounded-circle me-2 avatar-border" style="width:36px;height:36px;object-fit:cover;">
+              {% else %}
+                <img src="{% static 'app_tienda/img/avatar_default.png' %}" alt="Perfil"
+                     class="rounded-circle me-2 avatar-border" style="width:36px;height:36px;object-fit:cover;">
+              {% endif %}
+              <span class="d-none d-sm-inline fw-medium">
+                {% with user.nombre_completo.split as partes %}
+                  {{ partes.0|title }}{% if partes|length > 1 %} {{ partes.1|title }}{% endif %}
+                {% endwith %}
+              </span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="perfilDropdown">
+              <li class="px-3 py-2 small text-muted">
+                {% with user.nombre_completo.split as partes %}
+                  {{ partes.0|title }}{% if partes|length > 1 %} {{ partes.1|title }}{% endif %}
+                {% endwith %}
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'perfil_usuario' %}">Mi Perfil</a></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">Cerrar sesión</a></li>
+            </ul>
+          </li>
+
+        {% else %}
+          <li class="nav-item my-2 my-lg-0">
+            <a class="btn btn-dark ms-lg-3" href="{% url 'login' %}">Iniciar sesión</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

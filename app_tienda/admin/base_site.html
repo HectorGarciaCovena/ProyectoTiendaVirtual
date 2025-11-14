@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Panel Administrativo{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">Django administration</a></h1>
+{% endblock %}
+
+{% block nav-global %}
+<ul class="nav-global">
+  <li><a href="{% url 'admin:index' %}">Home</a></li>
+  {% if user.is_staff %}
+    <li><a href="{% url 'reportes_admin' %}">📊 Reportes</a></li>
+  {% endif %}
+</ul>
+{% endblock %}

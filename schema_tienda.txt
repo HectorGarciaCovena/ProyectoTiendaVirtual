@@ -1,0 +1,208 @@
+-- ====================================================================
+-- Esquema básico para PostgreSQL (tienda virtual)
+-- Generado a partir del models.py (tablas principales)
+-- ====================================================================
+
+CREATE SCHEMA IF NOT EXISTS tienda;
+SET search_path TO tienda;
+
+-- =========================
+-- TIPOS ENUM
+-- =========================
+CREATE TYPE rol_usuario AS ENUM ('cliente', 'admin');
+
+CREATE TYPE estado_pedido AS ENUM (
+  'pendiente','pagado','en_preparacion','en_ruta','entregado','cancelado'
+);
+
+CREATE TYPE metodo_pago AS ENUM (
+  'online','tarjeta','transferencia','contra_entrega'
+);
+
+CREATE TYPE estado_pago AS ENUM (
+  'pendiente','exitoso','fallido','reembolsado'
+);
+
+-- =========================
+-- USUARIO
+-- =========================
+CREATE TABLE usuario (
+  id                BIGSERIAL PRIMARY KEY,
+  nombre_completo   VARCHAR(150) NOT NULL,
+  email             VARCHAR(254) NOT NULL UNIQUE,
+  telefono          VARCHAR(20),
+  direccion         TEXT,
+  fecha_registro    TIMESTAMPTZ DEFAULT NOW(),
+  esta_activo       BOOLEAN NOT NULL DEFAULT TRUE,
+  rol               rol_usuario NOT NULL DEFAULT 'cliente',
+  foto_perfil       TEXT,
+  is_staff          BOOLEAN NOT NULL DEFAULT FALSE
+  -- Nota: Para fines de diagrama omitimos relaciones con auth/groups
+);
+
+-- =========================
+-- CATEGORIA
+-- =========================
+CREATE TABLE categoria (
+  id            BIGSERIAL PRIMARY KEY,
+  nombre        VARCHAR(60) NOT NULL,
+  descripcion   TEXT,
+  es_visible    BOOLEAN NOT NULL DEFAULT TRUE,
+  imagen        TEXT,
+  orden         INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_categoria_orden ON categoria(orden);
+
+-- =========================
+-- PRODUCTO
+-- =========================
+CREATE TABLE producto (
+  id                 BIGSERIAL PRIMARY KEY,
+  categoria_id       BIGINT REFERENCES categoria(id) ON DELETE SET NULL,
+  nombre             VARCHAR(150) NOT NULL,
+  descripcion        TEXT,
+  imagen             TEXT,
+  precio_unitario    NUMERIC(10,2) NOT NULL,
+  stock_habilitado   BOOLEAN NOT NULL DEFAULT TRUE,
+  es_activo          BOOLEAN NOT NULL DEFAULT TRUE,
+  fecha_creacion     TIMESTAMPTZ DEFAULT NOW(),
+  fecha_actualizacion TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX idx_producto_activo ON producto(es_activo);
+CREATE INDEX idx_producto_categoria_activo ON producto(categoria_id, es_activo);
+
+-- =========================
+-- PEDIDO
+-- =========================
+CREATE TABLE pedido (
+  id                 BIGSERIAL PRIMARY KEY,
+  usuario_id         BIGINT NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+  estado             estado_pedido NOT NULL DEFAULT 'pendiente',
+  metodo_pago        metodo_pago  NOT NULL,
+  estado_pago        estado_pago  NOT NULL DEFAULT 'pendiente',
+  total              NUMERIC(12,2) NOT NULL DEFAULT 0,
+  fecha_pedido       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  fecha_reserva      DATE,
+  direccion_entrega  TEXT,
+  notas_cliente      TEXT
+);
+CREATE INDEX idx_pedido_estado       ON pedido(estado);
+CREATE INDEX idx_pedido_metodo_pago  ON pedido(metodo_pago);
+CREATE INDEX idx_pedido_fecha        ON pedido(fecha_pedido);
+
+-- =========================
+-- PEDIDO ITEM
+-- =========================
+CREATE TABLE pedido_item (
+  id               BIGSERIAL PRIMARY KEY,
+  pedido_id        BIGINT NOT NULL REFERENCES pedido(id)   ON DELETE CASCADE,
+  producto_id      BIGINT NOT NULL REFERENCES producto(id) ON DELETE CASCADE,
+  cantidad         INTEGER NOT NULL CHECK (cantidad > 0),
+  precio_unitario  NUMERIC(10,2) NOT NULL
+);
+CREATE INDEX idx_item_pedido   ON pedido_item(pedido_id);
+CREATE INDEX idx_item_producto ON pedido_item(producto_id);
+
+-- =========================
+-- DETALLE PEDIDO (histórico / compatibilidad)
+-- =========================
+CREATE TABLE detalle_pedido (
+  id               BIGSERIAL PRIMARY KEY,
+  pedido_id        BIGINT NOT NULL REFERENCES pedido(id)   ON DELETE CASCADE,
+  producto_id      BIGINT NOT NULL REFERENCES producto(id) ON DELETE CASCADE,
+  cantidad         INTEGER NOT NULL CHECK (cantidad > 0),
+  precio_unitario  NUMERIC(10,2) NOT NULL
+);
+
+-- =========================
+-- PAGO (1:1 con pedido)
+-- =========================
+CREATE TABLE pago (
+  id               UUID PRIMARY KEY,
+  pedido_id        BIGINT NOT NULL UNIQUE REFERENCES pedido(id) ON DELETE CASCADE,
+  metodo           metodo_pago NOT NULL,
+  monto            NUMERIC(12,2) NOT NULL,
+  estado           estado_pago NOT NULL DEFAULT 'pendiente',
+  fecha_pago       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  transaccion_ref  VARCHAR(255),
+  respuesta_pasarela JSONB
+);
+
+-- =========================
+-- RESERVA (opcional, 1:1 con pedido)
+-- =========================
+CREATE TABLE reserva (
+  id                 BIGSERIAL PRIMARY KEY,
+  usuario_id         BIGINT NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+  fecha_evento       DATE NOT NULL,
+  cantidad_personas  INTEGER,
+  notas              TEXT,
+  pedido_id          BIGINT UNIQUE REFERENCES pedido(id) ON DELETE SET NULL
+);
+
+-- =========================
+-- CHATBOT FAQ
+-- =========================
+CREATE TABLE chatbot_faq (
+  id             BIGSERIAL PRIMARY KEY,
+  pregunta       TEXT NOT NULL,
+  respuesta      TEXT NOT NULL,
+  palabras_clave TEXT
+);
+
+-- =========================
+-- NOTIFICACION
+-- =========================
+CREATE TABLE notificacion (
+  id             BIGSERIAL PRIMARY KEY,
+  usuario_id     BIGINT NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+  pedido_id      BIGINT NOT NULL REFERENCES pedido(id)  ON DELETE CASCADE,
+  asunto         VARCHAR(150) NOT NULL,
+  cuerpo         TEXT NOT NULL,
+  enviado        BOOLEAN NOT NULL DEFAULT FALSE,
+  fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  fecha_envio    TIMESTAMPTZ
+);
+CREATE INDEX idx_notif_usuario ON notificacion(usuario_id);
+CREATE INDEX idx_notif_pedido  ON notificacion(pedido_id);
+
+-- =========================
+-- SLIDER
+-- =========================
+CREATE TABLE slider (
+  id          BIGSERIAL PRIMARY KEY,
+  titulo      VARCHAR(100),
+  imagen      TEXT NOT NULL,
+  es_visible  BOOLEAN NOT NULL DEFAULT TRUE,
+  orden       INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX idx_slider_orden ON slider(orden);
+
+-- =========================
+-- PROCESO ELABORACION
+-- =========================
+CREATE TABLE proceso_elaboracion (
+  id             BIGSERIAL PRIMARY KEY,
+  titulo         VARCHAR(100) NOT NULL,
+  descripcion    TEXT NOT NULL,
+  imagen         TEXT NOT NULL,
+  fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- =========================
+-- CARRITO (1:1 usuario) y CARRITO ITEM
+-- =========================
+CREATE TABLE carrito (
+  id         BIGSERIAL PRIMARY KEY,
+  usuario_id BIGINT NOT NULL UNIQUE REFERENCES usuario(id) ON DELETE CASCADE,
+  creado     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE carrito_item (
+  id          BIGSERIAL PRIMARY KEY,
+  carrito_id  BIGINT NOT NULL REFERENCES carrito(id)  ON DELETE CASCADE,
+  producto_id BIGINT NOT NULL REFERENCES producto(id) ON DELETE CASCADE,
+  cantidad    INTEGER NOT NULL DEFAULT 1 CHECK (cantidad > 0)
+);
+CREATE INDEX idx_citem_carrito  ON carrito_item(carrito_id);
+CREATE INDEX idx_citem_producto ON carrito_item(producto_id);

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 class="text-center mb-4">🛒 Tu Carrito</h2>
+
+  {% if items %}
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Producto</th>
+            <th style="width:220px;">Cantidad</th>
+            <th>Subtotal</th>
+            <th style="width:130px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr id="row-{{ item.id }}">
+            <td>{{ item.producto.nombre }}</td>
+
+            <td>
+              <div class="d-flex align-items-center">
+                <input id="qty-{{ item.id }}" type="number" min="0"
+                       value="{{ item.cantidad }}"
+                       class="form-control form-control-sm me-2"
+                       style="width: 90px;">
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        data-update-cart
+                        data-url="{% url 'actualizar_cantidad' item.id %}"
+                        data-input="#qty-{{ item.id }}"
+                        data-row="#row-{{ item.id }}"
+                        data-line="#line-subtotal-{{ item.id }}">
+                  Actualizar
+                </button>
+              </div>
+            </td>
+
+            <td>$ <span id="line-subtotal-{{ item.id }}">{{ item.subtotal|floatformat:2 }}</span></td>
+
+            <td>
+              <button type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      data-remove-from-cart
+                      data-url="{% url 'quitar_del_carrito' item.id %}"
+                      data-row="#row-{{ item.id }}">
+                Quitar
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+      <h4>Total: $ <span id="cartTotal" class="text-primary">{{ total|floatformat:2 }}</span></h4>
+    </div>
+
+    <!-- Método de Pago -->
+    <form method="post" action="{% url 'confirmar_pedido' %}">
+      {% csrf_token %}
+      <h4 class="mt-5 mb-3 text-center">Método de Pago</h4>
+
+      <div class="mx-auto" style="max-width: 400px;">
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="metodo_pago" id="paypal" value="online" required>
+          <label class="form-check-label btn btn-outline-primary w-100" for="paypal">
+            🅿️ Pagar con PayPal
+          </label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="metodo_pago" id="tarjeta" value="tarjeta" required>
+          <label class="form-check-label btn btn-outline-info w-100" for="tarjeta">
+            💳 Tarjeta de Crédito/Débito (Simulada)
+          </label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="metodo_pago" id="entrega" value="contra_entrega" required>
+          <label class="form-check-label btn btn-outline-secondary w-100" for="entrega">
+            📦 Pago Contra Entrega
+          </label>
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="radio" name="metodo_pago" id="transferencia" value="transferencia" required>
+          <label class="form-check-label btn btn-outline-warning w-100" for="transferencia">
+            💰 Transferencia Bancaria
+          </label>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'home' %}" class="btn btn-secondary">Regresar al Inicio</a>
+        <button type="submit" id="btnConfirmar" class="btn btn-success">Confirmar Pedido</button>
+      </div>
+    </form>
+
+  {% else %}
+    <div class="alert alert-info text-center">
+      Tu carrito está vacío.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

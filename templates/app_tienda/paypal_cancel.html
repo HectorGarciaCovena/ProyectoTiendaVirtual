@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <img src="{% static 'img/pay_cancel.png' %}" alt="Pago cancelado" width="120" class="mb-4">
+    <h2 class="text-warning">Pago cancelado</h2>
+    <p class="mt-3">Has cancelado el proceso de pago. Puedes volver a intentarlo desde tu carrito.</p>
+    <a href="{% url 'ver_carrito' %}" class="btn btn-outline-secondary mt-4">Regresar al carrito</a>
+</div>
+{% endblock %}

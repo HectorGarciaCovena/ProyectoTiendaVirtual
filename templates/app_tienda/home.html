@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Inicio - ASADERO Y DULCERÍA GARCÍA'S{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<!-- Slider dinámico -->
+<!-- Slider dinámico -->
+<div id="heroCarousel" class="carousel slide position-relative" data-bs-ride="carousel">
+  <div class="carousel-inner">
+    {% for slide in sliders %}
+      <div class="carousel-item {% if forloop.first %}active{% endif %}">
+        <div class="d-block w-100" style="background-image: url('{{ slide.imagen.url }}'); background-size: cover; background-position: center; height: 400px;">
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Controles -->
+  <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+
+  <!-- Texto superpuesto -->
+  <div class="position-absolute top-50 start-50 translate-middle text-center text-white z-3">
+    <h1 class="display-5 fw-bold">HAZ TU PEDIDO HOY</h1>
+    <a href="{% url 'productos' %}" class="btn btn-warning btn-lg mt-3">Ver Productos</a>
+  </div>
+</div>
+
+<!-- Sección de categorías -->
+<div class="container my-5">
+    <div class="row text-center">
+        {% for cat in categorias %}
+        <div class="col-md-4 mb-4">
+            <a href="{% url 'productos_por_categoria' categoria_id=cat.id %}" class="text-decoration-none text-dark">
+                <div class="categoria-card shadow-sm p-2 rounded">
+                    <img src="{{ cat.imagen.url }}" class="w-100" style="height:130px; object-fit:cover; border-radius:10px;" alt="{{ cat.nombre }}">
+                    <h5 class="mt-2">{{ cat.nombre }}</h5>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

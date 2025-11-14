@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="text-center mb-4">📋 Mis Reservas Pendientes</h2>
+
+  {% if reservas %}
+    <table class="table table-bordered table-striped align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Fecha</th>
+          <th>Total</th>
+          <th>Método de Pago</th>
+          <th>Estado</th>
+          <th style="width: 360px;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reserva in reservas %}
+        <tr>
+          <td>{{ reserva.id }}</td>
+          <td>{{ reserva.fecha_pedido|date:"d/m/Y H:i" }}</td>
+          <td>${{ reserva.total|floatformat:2 }}</td>
+          <td>{{ reserva.get_metodo_pago_display }}</td>
+          <td>
+            {% if reserva.estado == 'pendiente' %}
+              <span class="badge bg-warning text-dark">Pendiente</span>
+            {% elif reserva.estado == 'pagado' %}
+              <span class="badge bg-primary">Pagado</span>
+            {% elif reserva.estado == 'cancelado' %}
+              <span class="badge bg-danger">Cancelado</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ reserva.estado|capfirst }}</span>
+            {% endif %}
+          </td>
+          <td class="d-flex flex-wrap gap-2">
+            <!-- Detalles (abre modal por AJAX) -->
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary me-1"
+                    data-order-details
+                    data-url="{% url 'pedido_detalle_modal' reserva.id %}">
+              Detalles
+            </button>
+
+            <!-- Pagar con PayPal si aún no estaba como online -->
+            {% if reserva.metodo_pago != 'online' %}
+              <form method="post" action="{% url 'cambiar_pago_paypal' reserva.id %}" class="d-inline-block">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-primary me-1">
+                  💳 Pagar ahora con PayPal
+                </button>
+              </form>
+            {% else %}
+              <span class="text-muted align-self-center me-1">Ya está en PayPal</span>
+            {% endif %}
+
+            <!-- Eliminar (cancelar) la reserva -->
+            <form method="post"
+                  action="{% url 'cancelar_reserva' reserva.id %}"
+                  class="d-inline-block"
+                  onsubmit="return confirm('¿Seguro que deseas cancelar esta reserva?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                🗑️ Eliminar reserva
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="alert alert-info text-center">
+      No tienes reservas pendientes en este momento.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Administración | {{ block.super }}{% endblock %}
+
+{# Cargar la campanita en TODO el admin #}
+{% block extrahead %}
+  {{ block.super }}
+  <script src="{% static 'app_tienda/js/admin_alertas.js' %}"></script>
+{% endblock %}

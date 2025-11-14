@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load form_filters %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 600px;">
+  <h3 class="text-center mb-4">Mi Perfil</h3>
+
+  <form method="post" enctype="multipart/form-data" class="p-4 border rounded bg-light shadow">
+    {% csrf_token %}
+
+    <!-- Imagen principal centrada -->
+    <div class="text-center mb-4">
+      <img src="{{ user.get_foto }}" alt="Foto de perfil" class="rounded-circle shadow" width="120" height="120">
+    </div>
+
+    <!-- Campos -->
+    <div class="mb-3">
+      <label for="id_nombre_completo" class="form-label">Nombre completo</label>
+      {{ form.nombre_completo|add_class:"form-control" }}
+      {{ form.nombre_completo.errors }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_email" class="form-label">Email</label>
+      {{ form.email|add_class:"form-control" }}
+      {{ form.email.errors }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_telefono" class="form-label">Teléfono</label>
+      {{ form.telefono|add_class:"form-control" }}
+      {{ form.telefono.errors }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_direccion" class="form-label">Dirección</label>
+      {{ form.direccion|add_class:"form-control" }}
+      {{ form.direccion.errors }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_foto_perfil" class="form-label">Foto de perfil</label><br>
+      {% if user.foto_perfil %}
+        <img src="{{ user.foto_perfil.url }}" alt="Foto actual" class="rounded-circle mb-2" width="80"><br>
+      {% endif %}
+      {{ form.foto_perfil }}
+      {{ form.foto_perfil.errors }}
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Guardar cambios</button>
+  </form>
+</div>
+{% endblock %}

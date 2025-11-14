@@ -1,0 +1,60 @@
+{% load static %}
+<footer class="bg-white text-dark pt-4 pb-2 mt-5 border-top footer-garcias">
+  <div class="container">
+    <div class="row text-center text-md-start justify-content-center">
+      <!-- Enlaces rápidos -->
+      <div class="col-12 col-md-4 mb-4">
+        <h6 class="text-uppercase fw-bold">ASADERO Y DULCERÍA GARCÍA'S</h6>
+        <ul class="list-unstyled small mt-2">
+          <li><a href="{% url 'home' %}" class="link-dark text-decoration-none">Inicio</a></li>
+          <li><a href="{% url 'productos' %}" class="link-dark text-decoration-none">Productos</a></li>
+          <li><a href="{% url 'ver_carrito' %}" class="link-dark text-decoration-none">Carrito</a></li>
+          <li><a href="{% url 'quienes_somos' %}" class="link-dark text-decoration-none">Quienes somos</a></li>
+          <li><strong><a href="{% url 'privacy' %}" class="link-dark text-decoration-none">Privacidad</a></strong></li>
+          <li><strong><a href="{% url 'terms' %}" class="link-dark text-decoration-none">Términos de uso</a></strong></li>
+        </ul>
+      </div>
+
+      <!-- Información de contacto -->
+      <div class="col-12 col-md-4 mb-4">
+        <h6 class="text-uppercase fw-bold">Contacto</h6>
+        <ul class="list-unstyled small mt-2 mb-0">
+          <li class="mb-1">
+            <i class="fa-solid fa-envelope me-2"></i> contacto@garcias.ec
+          </li>
+          <li class="mb-1">
+            <i class="fa-solid fa-phone me-2"></i> +593 99 9851126
+          </li>
+          <li>
+            <i class="fa-solid fa-location-dot me-2"></i> Tosagua, Manabí, Ecuador
+          </li>
+        </ul>
+      </div>
+
+      <!-- Redes sociales -->
+      <div class="col-12 col-md-4 mb-3 text-center">
+        <h6 class="text-uppercase fw-bold redes-title">Síguenos</h6>
+        <div class="d-flex justify-content-center gap-3 mt-2 flex-wrap">
+          <a href="https://facebook.com" target="_blank" rel="noopener">
+            <img src="{% static 'app_tienda/favicons/facebook.png' %}" alt="Facebook" class="social-icon">
+          </a>
+          <a href="https://instagram.com" target="_blank" rel="noopener">
+            <img src="{% static 'app_tienda/favicons/instagram.png' %}" alt="Instagram" class="social-icon">
+          </a>
+          <a href="https://tiktok.com" target="_blank" rel="noopener">
+            <img src="{% static 'app_tienda/favicons/tiktok.png' %}" alt="TikTok" class="social-icon">
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <hr class="text-secondary my-2">
+
+    <!-- Logo + copyright -->
+    <div class="text-center small d-flex align-items-center justify-content-center gap-2 flex-wrap">
+      <img src="{% static 'app_tienda/favicons/favicon-32x32.png' %}"
+           alt="Logo" width="20" height="20" class="me-1">
+      © {{ year }} ASADERO Y DULCERÍA GARCÍA'S — Todos los derechos reservados
+    </div>
+  </div>
+</footer>

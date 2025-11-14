@@ -1,0 +1,157 @@
+/* =========================
+   Estilos base y layout
+   ========================= */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+.main-content { flex: 1 0 auto; }
+
+/* Utilitarios */
+.img-cover { object-fit: cover; }
+.cursor-pointer { cursor: pointer; }
+
+/* =========================
+   NAVBAR
+   ========================= */
+.navbar { z-index: 1030; }
+.navbar-brand .d-block { line-height: 1.1; }
+
+/* Hover animado */
+.navbar .navbar-nav .nav-link.nav-animated {
+  position: relative;
+  font-weight: 500;
+  transition: color .2s ease;
+}
+
+/* Línea animada (hover) */
+.navbar .navbar-nav .nav-link.nav-animated::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  margin: 0 auto;
+  height: 2px; width: 0%;
+  background-color: #1f1f1f;
+  transition: width .25s ease;
+}
+
+/* Hover: texto rojo + línea roja */
+.navbar .navbar-nav .nav-link.nav-animated:hover { color: #dc3545; }
+.navbar .navbar-nav .nav-link.nav-animated:hover::after { width: 100%; background-color: #dc3545; }
+
+/* Activo: texto negro + línea negra fija */
+.navbar .navbar-nav .nav-link.active { color: #1f1f1f; }
+.navbar .navbar-nav .nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 2px; width: 100%;
+  background-color: #1f1f1f;
+}
+
+/* Avatar con borde de marca */
+.avatar-border { border: 2px solid #dc3545; }
+
+/* -------------------------
+   Carrito (btn outline)
+   ------------------------- */
+/* ACTIVO: solo borde (sin cambiar color de texto ni fondo) */
+.btn-cart.active,
+.btn-cart.active:hover,
+.btn-cart.active:focus {
+  background-color: transparent;               /* sin relleno */
+  border-color: #0d6efd;                        /* borde azul */
+  color: inherit;                               /* NO cambia el texto */
+  box-shadow: 0 0 0 .15rem rgba(13,110,253,.20);/* halo sutil */
+}
+
+/* Focus accesible sin tapar contenido */
+.btn-cart:focus,
+.btn-cart:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 .15rem rgba(13,110,253,.20);
+}
+
+/* Asegura que el badge siga visible */
+.btn-cart .badge { mix-blend-mode: normal; }
+
+/* Botones a ancho completo en móvil */
+@media (max-width: 992px) { .navbar .btn { width: 100%; } }
+@media (max-width: 576px) { .navbar-brand { font-size: 0.95rem; } }
+
+/* =========================
+   Alerts
+   ========================= */
+.alert { border-radius: .6rem; }
+
+/* Redes sociales */
+.social-icon { width: 40px; height: 40px; transition: transform .2s ease-in-out; }
+.social-icon:hover { transform: scale(1.15); }
+.redes-title { text-align: center; display: block; margin-bottom: 10px; }
+
+/* =========================
+   Footer
+   ========================= */
+footer { background: #fffdf9; font-size: .9rem; flex-shrink: 0; }
+
+/* Footer responsivo García's */
+.footer-garcias ul li a { transition: color .2s ease; }
+.footer-garcias ul li a:hover { color: #dc3545; }
+
+/* Ajustes en separación / alineación */
+.footer-garcias hr { margin: .75rem 0; }
+
+@media (max-width: 767.98px) {
+  /* Centrado total en móviles */
+  .footer-garcias { text-align: center; }
+  .footer-garcias .row > div { margin-bottom: 1.25rem; }
+  .footer-garcias ul { padding-left: 0; list-style: none; }
+  .footer-garcias h6 { margin-bottom: .5rem; }
+}
+
+/* Carrito / badges */
+#cartCountBadge.d-none { display: none !important; }
+
+/* Dropdown hover (desktop) */
+@media (min-width: 992px) { .dropdown-hover .dropdown-menu { margin-top: 0; } }
+
+/* Espaciados comunes */
+.section { padding: 2rem 0; }
+.section-sm { padding: 1rem 0; }
+
+/* Botones y links */
+.btn-pill { border-radius: 999px; }
+a.link-dark.text-decoration-none:hover { text-decoration: underline; }
+
+/* Tarjetas categorías (home) */
+.categoria-card{
+  background:#fff;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.08);
+  transition:transform .2s,box-shadow .2s;overflow:hidden;
+}
+.categoria-card img{
+  height:130px;object-fit:cover;width:100%;
+  border-top-left-radius:12px;border-top-right-radius:12px;
+}
+.categoria-card h5{margin:12px 0;font-weight:600;color:#333;}
+.categoria-card:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,.15);}
+
+/* Productos */
+.producto-card img{
+  height:180px;object-fit:cover;
+  border-top-left-radius:.5rem;border-top-right-radius:.5rem;
+}
+
+/* =========================
+   REPORTES ADMIN
+   ========================= */
+.admin-report .graficos-contenedor{max-width:1000px;margin:40px auto;padding:0 15px;}
+.admin-report .filtro-contenedor,.admin-report .btns-exportar{
+  display:flex;justify-content:center;gap:.5rem;margin:40px auto;padding:0 15px;max-width:1000px;animation:fadeIn 1s ease-in-out;
+}
+.admin-report .card{border-radius:12px;transition:transform .2s,box-shadow .2s;}
+.admin-report .card:hover{transform:scale(1.02);box-shadow:0 0 15px rgba(0,0,0,.12);}
+.admin-report .card .mx-auto{max-width:700px;}
+.admin-report canvas{display:block;margin:auto;max-width:90%!important;height:360px!important;}
+.admin-report h1 img{vertical-align:middle;margin-right:10px;}
+.admin-report h1{font-size:1.8rem;font-weight:600;}
+.admin-report .no-data{text-align:center;color:#888;font-style:italic;padding:20px;}
+@media (max-width: 576px){ .admin-report canvas{height:280px!important; } }
+

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="text-center mb-4">📦 Historial de Pedidos</h2>
+
+  {% if pedidos %}
+    <table class="table table-bordered table-striped align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Fecha</th>
+          <th>Total</th>
+          <th>Método</th>
+          <th>Estado</th>
+          <th>Pago</th>
+          <th style="width: 140px;">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pedido in pedidos %}
+        <tr>
+          <td>{{ pedido.id }}</td>
+          <td>{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</td>
+          <td>${{ pedido.total|floatformat:2 }}</td>
+          <td>{{ pedido.get_metodo_pago_display|title }}</td>
+          <td>
+            {% if pedido.estado == 'entregado' %}
+              <span class="badge bg-success">Entregado</span>
+            {% elif pedido.estado == 'en_ruta' %}
+              <span class="badge bg-info">En Ruta</span>
+            {% elif pedido.estado == 'en_preparacion' %}
+              <span class="badge bg-warning text-dark">En preparación</span>
+            {% elif pedido.estado == 'pagado' %}
+              <span class="badge bg-primary">Pagado</span>
+            {% elif pedido.estado == 'cancelado' %}
+              <span class="badge bg-danger">Cancelado</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ pedido.estado|capfirst }}</span>
+            {% endif %}
+          </td>
+          <td><span class="text-muted">{{ pedido.get_estado_pago_display }}</span></td>
+          <td>
+            <!-- Detalles (abre modal por AJAX) -->
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    data-order-details
+                    data-url="{% url 'pedido_detalle_modal' pedido.id %}">
+              Detalles
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="alert alert-info text-center">
+      No tienes pedidos registrados aún.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

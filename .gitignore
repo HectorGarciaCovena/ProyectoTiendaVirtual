@@ -1,0 +1,48 @@
+# === Entornos virtuales ===
+.venv/
+venv/
+env/
+
+# === Archivos sensibles ===
+.env
+*.env
+secret_key.txt
+
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# === Django ===
+db.sqlite3
+
+# Migraciones
+**/migrations/
+!**/migrations/__init__.py
+
+# Archivos de pytest
+.pytest_cache/
+
+# Archivos MEDIA (subidas del usuario)
+media/
+
+# Archivos estáticos generados
+staticfiles/
+static_root/
+
+# VSCode / IDEs
+.vscode/
+.idea/
+
+# Archivos temporales
+*.tmp
+*.swp
+*.swo
+
+# Node (si algún día usas)
+node_modules/
+
+# Backups
+*.bak

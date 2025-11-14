@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ categoria.nombre }} - GARCÍA'S{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Encabezado con navegación -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        {% if anterior %}
+        <a href="{% url 'productos_por_categoria' anterior %}" class="btn btn-outline-secondary">&larr;</a>
+        {% else %}<span></span>{% endif %}
+
+        <h2 class="mb-0 text-center">{{ categoria.nombre }}</h2>
+
+        {% if siguiente %}
+        <a href="{% url 'productos_por_categoria' siguiente %}" class="btn btn-outline-secondary">&rarr;</a>
+        {% else %}<span></span>{% endif %}
+    </div>
+
+    <!-- Lista de productos -->
+    <div class="row">
+        {% for producto in productos %}
+        {% with disponible=producto.disponible_para_venta %}
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 {% if not disponible %}producto-agotado{% endif %}">
+                <div class="position-relative">
+                    {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" class="card-img-top" style="height:200px; object-fit:cover;" alt="{{ producto.nombre }}">
+                    {% endif %}
+                    {% if not disponible %}
+                        <span class="badge bg-secondary agotado-badge">Agotado</span>
+                    {% endif %}
+                </div>
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <h5 class="card-title">{{ producto.nombre }}</h5>
+                    <p class="card-text">{{ producto.descripcion }}</p>
+                    <p class="fw-bold text-primary">${{ producto.precio_unitario }}</p>
+
+                    {% if not disponible %}
+                        <button class="btn btn-secondary w-100" disabled aria-disabled="true" title="Producto agotado">
+                            Agotado
+                        </button>
+                    {% else %}
+                        {% if user.is_authenticated %}
+                            <a href="#"
+                               class="btn btn-warning w-100"
+                               data-add-to-cart
+                               data-url="{% url 'agregar_al_carrito' producto.id %}"
+                               data-body="cantidad=1">
+                               Agregar al carrito
+                            </a>
+                        {% else %}
+                            <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}"
+                               class="btn btn-warning w-100">
+                               Agregar al carrito
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <p>No hay productos en esta categoría.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.producto-agotado { filter: grayscale(100%); opacity: 0.70; }
+.agotado-badge { position: absolute; top: 10px; left: 10px; }
+</style>
+{% endblock %}
+
+{# 💡 Garantiza que el JS de carrito esté cargado en esta vista #}
+{% block extra_js %}
+<script src="{% static 'app_tienda/js/script.js' %}"></script>
+{% endblock %}

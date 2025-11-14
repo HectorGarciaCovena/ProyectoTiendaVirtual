@@ -1,0 +1,118 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block title %}Reportes del Administrador{% endblock %}
+
+{# Carga estilos y scripts necesarios #}
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'app_tienda/css/styles.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="{% static 'app_tienda/js/script.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="admin-report">
+
+  <!-- Filtros -->
+  <div class="filtro-contenedor">
+    <div class="w-100" style="max-width: 600px;">
+      <h1 class="text-center mb-4">
+        <img src="{% static 'img/reporte-icono.png' %}" width="40" alt="icono">
+        Reportes del Administrador
+      </h1>
+
+      <form method="get" class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label>Fecha inicio:</label>
+          <input type="date" name="fecha_inicio" class="form-control" value="{{ request.GET.fecha_inicio }}">
+        </div>
+        <div class="col-md-6">
+          <label>Fecha fin:</label>
+          <input type="date" name="fecha_fin" class="form-control" value="{{ request.GET.fecha_fin }}">
+        </div>
+        <div class="col-md-12">
+          <label>Método de pago:</label>
+          <select name="metodo_pago" class="form-control">
+            <option value="">Todos</option>
+            <option value="online" {% if request.GET.metodo_pago == 'online' %}selected{% endif %}>PayPal</option>
+            <option value="contra_entrega" {% if request.GET.metodo_pago == 'contra_entrega' %}selected{% endif %}>Contra entrega</option>
+            <option value="transferencia" {% if request.GET.metodo_pago == 'transferencia' %}selected{% endif %}>Transferencia</option>
+          </select>
+        </div>
+        <div class="col-md-12 d-grid">
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+      </form>
+
+      <!-- KPIs -->
+      <div class="text-start px-2">
+        <h6 class="text-muted fw-bold">TOTAL DE PEDIDOS</h6>
+        <p>{{ total_pedidos }}</p>
+
+        <h6 class="text-muted fw-bold">TOTAL DE INGRESOS</h6>
+        <p>${{ total_ingresos }}</p>
+
+        <h6 class="text-muted fw-bold">RESERVAS PENDIENTES</h6>
+        <p>{{ reservas_pendientes }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exportar -->
+  <div class="btns-exportar">
+    <a href="{% url 'exportar_excel' %}?fecha_inicio={{ request.GET.fecha_inicio }}&fecha_fin={{ request.GET.fecha_fin }}&metodo_pago={{ request.GET.metodo_pago }}" class="btn btn-success me-2">
+      📊 Exportar XLS
+    </a>
+    <a href="{% url 'exportar_pdf' %}?fecha_inicio={{ request.GET.fecha_inicio }}&fecha_fin={{ request.GET.fecha_fin }}&metodo_pago={{ request.GET.metodo_pago }}" class="btn btn-danger">
+      📄 Exportar PDF
+    </a>
+  </div>
+
+  <!-- Gráficos -->
+  <div class="graficos-contenedor">
+    <div class="card mb-4 p-4 text-center">
+      <h5 class="mb-3">📅 Pedidos pagados por día</h5>
+      <div class="mx-auto">
+        <canvas id="graficoPedidos"></canvas>
+      </div>
+      <div id="noPedidos" class="no-data" style="display:none;">No hay pedidos registrados en el período seleccionado.</div>
+    </div>
+
+    <div class="card mb-4 p-4 text-center">
+      <h5 class="mb-3">🥇 Productos más vendidos</h5>
+      <div class="mx-auto">
+        <canvas id="graficoProductos"></canvas>
+      </div>
+      <div id="noProductos" class="no-data" style="display:none;">No hay productos vendidos aún.</div>
+    </div>
+
+    <div class="card mb-4 p-4 text-center">
+      <h5 class="mb-3">💳 Ventas por método de pago</h5>
+      <div class="mx-auto">
+        <canvas id="graficoMetodosPago"></canvas>
+      </div>
+      <div id="noMetodos" class="no-data" style="display:none;">No se registraron ventas por ningún método de pago.</div>
+    </div>
+  </div>
+
+  {# Datos JSON para los gráficos #}
+  <script id="reportes-data" type="application/json">
+  {{ reportes_json|safe }}
+  </script>
+
+  {# Bridge: expone los datos como window.REPORTES_DATA para script.js #}
+  <script>
+    (function () {
+      var tag = document.getElementById('reportes-data');
+      if (!tag) return;
+      try {
+        window.REPORTES_DATA = JSON.parse(tag.textContent || '{}');
+      } catch (e) {
+        console.error('JSON inválido en reportes-data:', e);
+        window.REPORTES_DATA = { pedidosPorDia:[], productosVendidos:[], metodosPago:[] };
+      }
+    })();
+  </script>
+
+</div>
+{% endblock %}

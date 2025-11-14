@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Registro{% endblock %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 500px;">
+  <h3 class="text-center mb-4">Crear Cuenta</h3>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label for="id_nombre_completo" class="form-label">Nombre completo</label>
+      <input type="text" name="nombre_completo" class="form-control" id="id_nombre_completo" value="{{ form.nombre_completo.value|default:'' }}" required>
+      {{ form.nombre_completo.errors }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_email" class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" id="id_email" value="{{ form.email.value|default:'' }}" required>
+      {{ form.email.errors }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_telefono" class="form-label">Teléfono</label>
+      <input type="text" name="telefono" class="form-control" id="id_telefono" value="{{ form.telefono.value|default:'' }}" required>
+      {{ form.telefono.errors }}
+    </div>
+
+    <div class="mb-3">
+      <label for="id_direccion" class="form-label">Dirección</label>
+      <textarea name="direccion" class="form-control" id="id_direccion" rows="3" required>{{ form.direccion.value|default:'' }}</textarea>
+      {{ form.direccion.errors }}
+    </div>
+
+    <!-- Contraseña con requisitos dinámicos -->
+    <div class="mb-3">
+      <label for="id_password1" class="form-label">Contraseña</label>
+      <input type="password" name="password1" class="form-control" id="id_password1" required>
+      <!-- Aquí aparecerán los requisitos y se irán ocultando -->
+      <div id="password_requirements" class="mt-2"></div>
+      <!-- Errores server-side si los hubiera -->
+      <div id="password1_errors">
+        {% if form.password1.errors %}
+          <div class="text-danger mt-1">
+            <ul class="mb-0">
+              {% for error in form.password1.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Confirmación: solo muestra “no coinciden” hasta que coincidan -->
+    <div class="mb-3">
+      <label for="id_password2" class="form-label">Confirmar contraseña</label>
+      <input type="password" name="password2" class="form-control" id="id_password2" required>
+      <div id="confirm_password_error"></div>
+      {{ form.password2.errors }}
+    </div>
+
+    <!-- Checkbox de aceptación -->
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="id_acepta_politicas" name="acepta_politicas" required>
+      <label class="form-check-label" for="id_acepta_politicas">
+        He leído y acepto la <a href="{% url 'privacy' %}" target="_blank">Política de Privacidad</a>
+        y los <a href="{% url 'terms' %}" target="_blank">Términos de Uso</a>.
+      </label>
+    </div>
+
+    <!-- Botón deshabilitado hasta cumplir todo -->
+    <button type="submit" class="btn btn-success w-100" id="btn_registrar" disabled>Registrarse</button>
+
+    <div class="mt-3 text-center">
+      ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión aquí</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
